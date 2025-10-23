@@ -8,8 +8,8 @@
 // ============================================
 
 const STRINGS = 6;
-const FRETS = 12;
-const FRETBOARD_DOTS = [3, 5, 7, 9];
+const FRETS = 13; // 0 (open string) + 12 frets = 13 positions
+const FRETBOARD_DOTS = [4, 6, 8, 10]; // Shifted by 1 (frets 3,5,7,9 are now columns 4,6,8,10)
 
 // Modes
 const MODE_PAINT = 'paint';
@@ -93,7 +93,7 @@ function generateKeyboard() {
 }
 
 /**
- * Create a string (row) with 12 keys
+ * Create a string (row) with 13 keys (open string + 12 frets)
  * @param {number} stringIndex - String index (0-5, where 0 is lowest E)
  * @returns {HTMLElement} String element
  */
@@ -105,6 +105,12 @@ function createString(stringIndex) {
   
   for (let fret = 0; fret < FRETS; fret++) {
     const key = createKey(stringIndex, fret);
+    
+    // Mark open string (fret 0) for special styling
+    if (fret === 0) {
+      key.classList.add('open-string');
+    }
+    
     stringElement.appendChild(key);
   }
   
@@ -114,7 +120,7 @@ function createString(stringIndex) {
 /**
  * Create a single key
  * @param {number} stringIndex - String index (0-5)
- * @param {number} fret - Fret number (0-11)
+ * @param {number} fret - Fret number (0-12, where 0 is open string)
  * @returns {HTMLElement} Key element
  */
 function createKey(stringIndex, fret) {
@@ -133,7 +139,8 @@ function createKey(stringIndex, fret) {
   key.dataset.note = noteIndex;
   
   // Accessibility label
-  key.setAttribute('aria-label', `String ${stringIndex + 1}, Fret ${fret}, Note ${noteName}`);
+  const fretLabel = fret === 0 ? 'Open string' : `Fret ${fret}`;
+  key.setAttribute('aria-label', `String ${stringIndex + 1}, ${fretLabel}, Note ${noteName}`);
   
   return key;
 }
@@ -141,7 +148,7 @@ function createKey(stringIndex, fret) {
 /**
  * Calculate note index (0-11) for a given string and fret
  * @param {number} stringIndex - String index (0-5)
- * @param {number} fret - Fret number (0-11)
+ * @param {number} fret - Fret number (0-12, where 0 is open string)
  * @returns {number} Note index (0-11, where 0=C)
  */
 function calculateNoteIndex(stringIndex, fret) {
@@ -165,8 +172,68 @@ function addFretboardDots(keyboard) {
 }
 
 // ============================================
+// Scale Management
+// ============================================
+
+/**
+ * Toggle a note in the scale (affects all keys with the same note)
+ * @param {number} noteIndex - Note index (0-11)
+ */
+function toggleNote(noteIndex) {
+  state.scale[noteIndex] = !state.scale[noteIndex];
+  updateKeyColors();
+}
+
+/**
+ * Update all key colors based on current scale state
+ */
+function updateKeyColors() {
+  const allKeys = document.querySelectorAll('.key');
+  
+  allKeys.forEach(key => {
+    const noteIndex = parseInt(key.dataset.note, 10);
+    const isSelected = state.scale[noteIndex];
+    
+    if (isSelected) {
+      key.classList.add('selected');
+    } else {
+      key.classList.remove('selected');
+    }
+  });
+}
+
+// ============================================
 // Event Handlers
 // ============================================
+
+/**
+ * Handle key click based on current mode
+ * @param {Event} e - Click event
+ */
+function handleKeyClick(e) {
+  const key = e.currentTarget;
+  
+  if (state.mode === MODE_PAINT) {
+    // Paint mode: Toggle color for all keys with this note
+    const noteIndex = parseInt(key.dataset.note, 10);
+    toggleNote(noteIndex);
+  } else if (state.mode === MODE_PLAY) {
+    // Play mode: Play sound (Step 4)
+    // TODO: Implement sound playback
+    console.log('Play mode - sound playback coming in Step 4');
+  }
+}
+
+/**
+ * Handle key keyboard interaction (Enter/Space on focused key)
+ * @param {Event} e - Keyboard event
+ */
+function handleKeyKeyboard(e) {
+  if (e.code === 'Enter' || e.code === 'Space') {
+    e.preventDefault();
+    handleKeyClick(e);
+  }
+}
 
 /**
  * Setup event listeners
@@ -176,12 +243,19 @@ function setupEventListeners() {
   const toggleButton = document.getElementById('mode-toggle');
   toggleButton.addEventListener('click', toggleMode);
   
-  // Keyboard shortcut: Space to toggle mode
+  // Keyboard shortcut: Space to toggle mode (only when no key is focused)
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && e.target === document.body) {
       e.preventDefault();
       toggleMode();
     }
+  });
+  
+  // Key click handlers
+  const allKeys = document.querySelectorAll('.key');
+  allKeys.forEach(key => {
+    key.addEventListener('click', handleKeyClick);
+    key.addEventListener('keydown', handleKeyKeyboard);
   });
 }
 

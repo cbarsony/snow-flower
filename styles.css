@@ -170,7 +170,7 @@ body {
 /* String (Row) */
 .string {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(13, 1fr);
   gap: 2px;
 }
 
@@ -186,6 +186,13 @@ body {
   transition: all 0.15s ease;
   position: relative;
   user-select: none;
+}
+
+/* Open String (Fret 0) - Special styling */
+.key.open-string {
+  border-right-width: 3px;
+  border-right-color: var(--key-border-hover);
+  margin-right: 4px;
 }
 
 /* Key States */
@@ -229,24 +236,25 @@ body {
 
 /* Position dots between string 3 and 4 (centered vertically) */
 /* Using percentage-based positioning for responsiveness */
-.fretboard-dot[data-fret="3"] {
+/* Note: Fret positions shifted by 1 due to open string column */
+.fretboard-dot[data-fret="4"] {
   top: calc(50% - 8px);
-  left: calc((100% / 12) * 2.5 - 8px); /* Column 3, centered */
+  left: calc((100% / 13) * 3.5 - 8px); /* Fret 3 is now column 4, centered */
 }
 
-.fretboard-dot[data-fret="5"] {
+.fretboard-dot[data-fret="6"] {
   top: calc(50% - 8px);
-  left: calc((100% / 12) * 4.5 - 8px); /* Column 5, centered */
+  left: calc((100% / 13) * 5.5 - 8px); /* Fret 5 is now column 6, centered */
 }
 
-.fretboard-dot[data-fret="7"] {
+.fretboard-dot[data-fret="8"] {
   top: calc(50% - 8px);
-  left: calc((100% / 12) * 6.5 - 8px); /* Column 7, centered */
+  left: calc((100% / 13) * 7.5 - 8px); /* Fret 7 is now column 8, centered */
 }
 
-.fretboard-dot[data-fret="9"] {
+.fretboard-dot[data-fret="10"] {
   top: calc(50% - 8px);
-  left: calc((100% / 12) * 8.5 - 8px); /* Column 9, centered */
+  left: calc((100% / 13) * 9.5 - 8px); /* Fret 9 is now column 10, centered */
 }
 
 /* Responsive Design */
@@ -297,19 +305,19 @@ body {
     top: calc(50% - 6px);
   }
 
-  .fretboard-dot[data-fret="3"] {
-    left: calc((100% / 12) * 2.5 - 6px);
+  .fretboard-dot[data-fret="4"] {
+    left: calc((100% / 13) * 3.5 - 6px);
   }
 
-  .fretboard-dot[data-fret="5"] {
-    left: calc((100% / 12) * 4.5 - 6px);
+  .fretboard-dot[data-fret="6"] {
+    left: calc((100% / 13) * 5.5 - 6px);
   }
 
-  .fretboard-dot[data-fret="7"] {
-    left: calc((100% / 12) * 6.5 - 6px);
+  .fretboard-dot[data-fret="8"] {
+    left: calc((100% / 13) * 7.5 - 6px);
   }
 
-  .fretboard-dot[data-fret="9"] {
-    left: calc((100% / 12) * 8.5 - 6px);
+  .fretboard-dot[data-fret="10"] {
+    left: calc((100% / 13) * 9.5 - 6px);
   }
 }

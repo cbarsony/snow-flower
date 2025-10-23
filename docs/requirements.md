@@ -16,10 +16,11 @@ Snow Flower is a web-based musical keyboard interface that combines concepts fro
 ## Core Concept
 
 ### Grid Layout
-- **6 × 12 grid** representing:
+- **6 × 13 grid** representing:
   - **6 rows**: Corresponding to 6 guitar strings
-  - **12 columns**: Corresponding to 12 frets (one octave)
+  - **13 columns**: Open string (column 0) + 12 frets (one octave)
 - Visual similarity to a guitar fretboard, but with key differences in tuning and interaction
+- **Open string column**: First column (fret 0) has thicker right border and extra gap to distinguish it from fretted notes
 
 ### Terminology
 - **Key**: A single cell in the 6×12 grid
@@ -80,8 +81,8 @@ Snow Flower is a web-based musical keyboard interface that combines concepts fro
 
 **Pitch mapping**:
 - Each column (fret) increases pitch by one semitone
-- Column 1 (fret 0): Open string notes (E, A, D, G, C, F)
-- Column 12 (fret 11): One octave higher than open strings
+- Column 0 (fret 0): Open string notes (E, A, D, G, C, F)
+- Column 12 (fret 12): One octave higher than open strings
 
 ### 3. Dual Interaction Modes
 
@@ -132,7 +133,7 @@ Snow Flower is a web-based musical keyboard interface that combines concepts fro
 - **Clean, modern grid aesthetic** (not realistic fretboard styling)
 
 ### Fretboard Markers (Dots)
-- **Position dots** on frets 3, 5, 7, and 9 (columns 3, 5, 7, and 9)
+- **Position dots** on frets 3, 5, 7, and 9 (columns 4, 6, 8, and 10 due to open string offset)
 - Position: Centered between string 3 and string 4 (middle of the fretboard)
 - Style: Solid, semi-transparent circles
 - Purpose: Visual orientation aid, similar to traditional guitar fretboard markers
@@ -201,7 +202,8 @@ Snow Flower is a web-based musical keyboard interface that combines concepts fro
 ## Success Criteria
 
 ### Functional
-- ✅ All 72 keys (6×12) are clickable and visually distinct
+- ✅ All 78 keys (6×13) are clickable and visually distinct
+- ✅ Open string column (fret 0) is visually distinguished with thicker border and gap
 - ✅ Color toggle works reliably in Paint Mode
 - ✅ **Clicking one key toggles ALL keys with the same note name**
 - ✅ Sound playback works reliably in Play Mode
