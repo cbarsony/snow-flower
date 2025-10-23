@@ -1,0 +1,216 @@
+/* ============================================
+   Snow Flower - Styles
+   ============================================ */
+
+/* CSS Variables */
+:root {
+  /* Background */
+  --bg-gradient-start: #667eea;
+  --bg-gradient-end: #764ba2;
+  
+  /* Keyboard Container */
+  --keyboard-wrapper-bg: rgba(255, 255, 255, 0.1);
+  --keyboard-bg: #2a2a2a;
+  
+  /* Keys */
+  --key-bg-default: #1a1a1a;
+  --key-bg-selected: #f0f0f0;
+  --key-bg-selected-hover: #ffffff;
+  --key-border-default: #444;
+  --key-border-hover: #888;
+  --key-border-selected: #ddd;
+  --key-border-selected-hover: #bbb;
+  
+  /* Fretboard Dots */
+  --dot-color: rgba(165, 165, 165, 0.4);
+  
+  /* Focus */
+  --focus-color: #667eea;
+}
+
+/* Reset & Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keyboard Wrapper */
+.keyboard-wrapper {
+  background: var(--keyboard-wrapper-bg);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Keyboard Grid */
+.keyboard {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 2px;
+  position: relative;
+  background: var(--keyboard-bg);
+  padding: 1px;
+  border-radius: 8px;
+  width: 1200px;
+  max-width: 100%;
+}
+
+/* String (Row) */
+.string {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+}
+
+/* Key (Cell) */
+.key {
+  aspect-ratio: 1;
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--key-bg-default);
+  border: 1px solid var(--key-border-default);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  user-select: none;
+}
+
+/* Key States */
+.key:hover {
+  border-color: var(--key-border-hover);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.key:active {
+  transform: scale(0.98);
+}
+
+.key.selected {
+  background: var(--key-bg-selected);
+  border-color: var(--key-border-selected);
+}
+
+.key.selected:hover {
+  background: var(--key-bg-selected-hover);
+  border-color: var(--key-border-selected-hover);
+}
+
+/* Focus State (Accessibility) */
+.key:focus {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+  z-index: 10;
+}
+
+/* Fretboard Marker Dots */
+.fretboard-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--dot-color);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Position dots between string 3 and 4 (centered vertically) */
+/* Using percentage-based positioning for responsiveness */
+.fretboard-dot[data-fret="3"] {
+  top: calc(50% - 8px);
+  left: calc((100% / 12) * 2.5 - 8px); /* Column 3, centered */
+}
+
+.fretboard-dot[data-fret="5"] {
+  top: calc(50% - 8px);
+  left: calc((100% / 12) * 4.5 - 8px); /* Column 5, centered */
+}
+
+.fretboard-dot[data-fret="7"] {
+  top: calc(50% - 8px);
+  left: calc((100% / 12) * 6.5 - 8px); /* Column 7, centered */
+}
+
+.fretboard-dot[data-fret="9"] {
+  top: calc(50% - 8px);
+  left: calc((100% / 12) * 8.5 - 8px); /* Column 9, centered */
+}
+
+/* Responsive Design */
+@media (max-width: 1300px) {
+  .keyboard {
+    width: 900px;
+  }
+}
+
+@media (max-width: 950px) {
+  .keyboard {
+    width: 700px;
+  }
+}
+
+@media (max-width: 750px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .keyboard-wrapper {
+    padding: 1rem;
+  }
+
+  .keyboard {
+    width: 100%;
+  }
+
+  .fretboard-dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .fretboard-dot[data-fret="3"],
+  .fretboard-dot[data-fret="5"],
+  .fretboard-dot[data-fret="7"],
+  .fretboard-dot[data-fret="9"] {
+    top: calc(50% - 6px);
+  }
+
+  .fretboard-dot[data-fret="3"] {
+    left: calc((100% / 12) * 2.5 - 6px);
+  }
+
+  .fretboard-dot[data-fret="5"] {
+    left: calc((100% / 12) * 4.5 - 6px);
+  }
+
+  .fretboard-dot[data-fret="7"] {
+    left: calc((100% / 12) * 6.5 - 6px);
+  }
+
+  .fretboard-dot[data-fret="9"] {
+    left: calc((100% / 12) * 8.5 - 6px);
+  }
+}
