@@ -244,14 +244,48 @@ Snow Flower is a web-based musical keyboard interface that combines concepts fro
 
 ---
 
+---
+
+## Previous Version Reference
+
+**GitHub**: https://cbarsony.github.io/twelve/  
+**Screenshot**: `docs/screenshot-previous-version.png`
+
+**What was working in previous version**:
+- ✅ 6×12 grid layout with P4 tuning logic
+- ✅ Note-based color toggling (click toggles all instances)
+- ✅ Fretboard marker dots (3, 5, 7, 9)
+- ✅ Clean vanilla JS/CSS implementation
+- ✅ White/black visual scheme
+
+**What's new in Snow Flower**:
+- 🆕 **Sound playback** with Web Audio API
+- 🆕 **Mode toggle** (Paint vs Play modes)
+- 🆕 **Different default state** (all black instead of pre-painted scale)
+- 🆕 **Improved code structure** (following philosophy.md principles)
+
+**Important Note on Code Quality**:
+- ⚠️ **Do NOT follow the coding style of the previous version**
+- Previous version was a quick, experimental implementation with some messy patterns
+- New version must follow best practices outlined in `philosophy.md`:
+  - Small, focused, well-organized files
+  - Clear separation of concerns
+  - Proper JSDoc annotations
+  - Semantic naming and structure
+  - Self-documenting code
+  - No DOM manipulation patterns like repeated `remove()` and `redraw()`
+  - Clean event handling and state management
+
+---
+
 **Version History**:
-- v1.0 (Oct 23, 2025): Initial requirements based on project concept
+- v1.0 (Oct 23, 2025): Initial requirements based on project concept and previous version
 
 **Next Steps**:
-1. Review and validate requirements
-2. Answer open questions
+1. ✅ Review and validate requirements
+2. ✅ Reference previous version implementation
 3. Create initial HTML/CSS/JS structure
-4. Implement grid layout
-5. Add color toggle functionality
+4. Port and improve grid layout from previous version
+5. Add mode toggle functionality
 6. Implement Web Audio API sound generation
 7. Test and iterate
