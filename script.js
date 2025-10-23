@@ -1,6 +1,6 @@
 /**
  * Snow Flower - Guitar Keyboard
- * Step 2: State Management + Mode Toggle
+ * Step 4: Sound Generation with Web Audio API
  */
 
 // ============================================
@@ -22,6 +22,16 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 // E=4, A=9, D=2, G=7, C=0, F=5 (semitones from C)
 const STRING_BASE_NOTES = [4, 9, 2, 7, 0, 5]; // String 1 to 6 (bottom to top)
 
+// Audio constants
+const A4_FREQUENCY = 440; // A4 = 440 Hz (standard tuning reference)
+const A4_NOTE_INDEX = 9; // A is the 10th note (index 9) in chromatic scale starting from C
+
+// Audio settings for pluck sound
+const ATTACK_TIME = 0.005; // 5ms - very quick attack
+const DECAY_TIME = 0.3; // 300ms - quick decay for pluck characteristic
+const SUSTAIN_LEVEL = 0; // No sustain - sound dies out
+const RELEASE_TIME = 0.1; // 100ms - quick release
+
 // ============================================
 // State Management
 // ============================================
@@ -31,10 +41,12 @@ const STRING_BASE_NOTES = [4, 9, 2, 7, 0, 5]; // String 1 to 6 (bottom to top)
  * @typedef {Object} AppState
  * @property {string} mode - Current mode ('paint' or 'play')
  * @property {Array<boolean>} scale - Scale pattern (12 booleans, one per note)
+ * @property {AudioContext|null} audioContext - Web Audio API context
  */
 const state = {
   mode: MODE_PAINT,
   scale: Array(12).fill(false), // All notes start as false (black keys)
+  audioContext: null, // Will be initialized on first user interaction
 };
 
 /**
@@ -172,6 +184,111 @@ function addFretboardDots(keyboard) {
 }
 
 // ============================================
+// Audio / Sound Generation
+// ============================================
+
+/**
+ * Initialize Web Audio API context
+ * Must be called after user interaction (browser requirement)
+ */
+function initAudioContext() {
+  if (!state.audioContext) {
+    state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  
+  // Resume context if suspended (some browsers suspend on page load)
+  if (state.audioContext.state === 'suspended') {
+    state.audioContext.resume();
+  }
+}
+
+/**
+ * Calculate frequency for a given note index
+ * Uses equal temperament: freq = A4 * 2^((n-A4)/12)
+ * @param {number} noteIndex - Note index (0-11, where 0=C)
+ * @param {number} octaveOffset - Octave offset (0 for base octave)
+ * @returns {number} Frequency in Hz
+ */
+function calculateFrequency(noteIndex, octaveOffset = 0) {
+  // Calculate semitones from A4
+  const semitonesFromA4 = noteIndex - A4_NOTE_INDEX + (octaveOffset * 12);
+  
+  // Equal temperament formula: f = A4 * 2^(n/12)
+  const frequency = A4_FREQUENCY * Math.pow(2, semitonesFromA4 / 12);
+  
+  return frequency;
+}
+
+/**
+ * Calculate frequency for a specific string and fret
+ * Takes into account P4 tuning and octave
+ * Standard guitar lowest string (E2) ≈ 82.41 Hz
+ * @param {number} stringIndex - String index (0-5)
+ * @param {number} fret - Fret number (0-12)
+ * @returns {number} Frequency in Hz
+ */
+function getFrequencyForKey(stringIndex, fret) {
+  // Open string frequencies for P4 tuning (E, A, D, G, C, F)
+  // String 1 (index 0): E2 = 82.41 Hz
+  // String 2 (index 1): A2 = 110.00 Hz (E2 + 5 semitones)
+  // String 3 (index 2): D3 = 146.83 Hz (A2 + 5 semitones)
+  // String 4 (index 3): G3 = 196.00 Hz (D3 + 5 semitones)
+  // String 5 (index 4): C4 = 261.63 Hz (G3 + 5 semitones)
+  // String 6 (index 5): F4 = 349.23 Hz (C4 + 5 semitones)
+  
+  const E2_FREQUENCY = 82.41; // Reference: lowest string open
+  
+  // Calculate semitones from lowest E2
+  // Each string is 5 semitones (P4) higher than the previous
+  const semitonesFromE2 = (stringIndex * 5) + fret;
+  
+  // Equal temperament: freq = E2 * 2^(semitones/12)
+  const frequency = E2_FREQUENCY * Math.pow(2, semitonesFromE2 / 12);
+  
+  return frequency;
+}
+
+/**
+ * Play a pluck sound for a given frequency
+ * Creates a synthesized pluck using Web Audio API
+ * @param {number} frequency - Frequency in Hz
+ */
+function playPluck(frequency) {
+  // Initialize audio context on first interaction
+  initAudioContext();
+  
+  const ctx = state.audioContext;
+  const now = ctx.currentTime;
+  
+  // Create oscillator (tone generator)
+  const oscillator = ctx.createOscillator();
+  oscillator.type = 'triangle'; // Triangle wave for softer pluck sound
+  oscillator.frequency.setValueAtTime(frequency, now);
+  
+  // Create gain node (volume control) for ADSR envelope
+  const gainNode = ctx.createGain();
+  
+  // ADSR Envelope for pluck characteristic
+  // Attack: Quick rise to peak
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(0.3, now + ATTACK_TIME);
+  
+  // Decay: Quick fall to sustain level (0 for pluck)
+  gainNode.gain.exponentialRampToValueAtTime(0.01, now + ATTACK_TIME + DECAY_TIME);
+  
+  // Release: Final fade out
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + ATTACK_TIME + DECAY_TIME + RELEASE_TIME);
+  
+  // Connect nodes: oscillator -> gain -> destination (speakers)
+  oscillator.connect(gainNode);
+  gainNode.connect(ctx.destination);
+  
+  // Start and stop oscillator
+  oscillator.start(now);
+  oscillator.stop(now + ATTACK_TIME + DECAY_TIME + RELEASE_TIME);
+}
+
+// ============================================
 // Scale Management
 // ============================================
 
@@ -218,9 +335,16 @@ function handleKeyClick(e) {
     const noteIndex = parseInt(key.dataset.note, 10);
     toggleNote(noteIndex);
   } else if (state.mode === MODE_PLAY) {
-    // Play mode: Play sound (Step 4)
-    // TODO: Implement sound playback
-    console.log('Play mode - sound playback coming in Step 4');
+    // Play mode: Play sound
+    const stringIndex = parseInt(key.dataset.string, 10);
+    const fret = parseInt(key.dataset.fret, 10);
+    
+    const frequency = getFrequencyForKey(stringIndex, fret);
+    playPluck(frequency);
+    
+    // Visual feedback: brief highlight
+    key.classList.add('playing');
+    setTimeout(() => key.classList.remove('playing'), 150);
   }
 }
 
