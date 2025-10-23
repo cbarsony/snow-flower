@@ -65,8 +65,9 @@ function createString(stringIndex) {
  * @returns {HTMLElement} Key element
  */
 function createKey(stringIndex, fret) {
-  const key = document.createElement('div');
+  const key = document.createElement('button');
   key.className = 'key';
+  key.setAttribute('type', 'button');
   key.setAttribute('role', 'gridcell');
   key.setAttribute('tabindex', '0');
   

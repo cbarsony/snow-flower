@@ -26,6 +26,10 @@
   
   /* Focus */
   --focus-color: #667eea;
+  
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-medium: 0.3s ease;
 }
 
 /* Reset & Base Styles */
@@ -45,6 +49,20 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+/* Accessibility: Screen reader only text */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Container */
@@ -75,7 +93,7 @@ body {
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 30px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition-medium);
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
@@ -83,10 +101,11 @@ body {
 .mode-toggle:hover {
   border-color: rgba(255, 255, 255, 0.5);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
 }
 
 .mode-toggle:active {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
 }
 
 .mode-toggle:focus {
@@ -106,6 +125,7 @@ body {
   border-radius: 26px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  will-change: left;
 }
 
 .mode-toggle[aria-pressed="true"]::before {
@@ -121,9 +141,10 @@ body {
   text-align: center;
   font-size: 1rem;
   font-weight: 600;
-  transition: all 0.3s ease;
+  transition: var(--transition-medium);
   pointer-events: none;
   z-index: 1;
+  user-select: none;
 }
 
 .mode-paint {
@@ -183,9 +204,17 @@ body {
   border: 1px solid var(--key-border-default);
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   position: relative;
   user-select: none;
+  will-change: transform;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: none;
+  }
 }
 
 /* Open String (Fret 0) - Special styling */
@@ -227,6 +256,18 @@ body {
 .key.playing {
   transform: scale(0.95);
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .key {
+    border-width: 2px;
+  }
+  
+  .key.selected {
+    background: #ffffff;
+    border-color: #000000;
+  }
 }
 
 /* Fretboard Marker Dots */
